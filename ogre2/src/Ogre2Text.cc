@@ -833,11 +833,13 @@ void Ogre2MovableText::getWorldTransforms(Ogre::Matrix4 *_xform) const
 void Ogre2MovableText::getRenderOperation(Ogre::v1::RenderOperation &_op,
     bool /*_casterPass*/)
 {
-  if (this->isVisible())
-  {
-    this->Update();
-    _op = this->renderOp;
-  }
+  // The operation is filled for a text that is not visible as well.
+  // Ogre::Renderable::setDatablock() calls this through
+  // Ogre::Hlms::calculateHashForV1() and dereferences the vertex data without
+  // a check. isVisible() also depends on the visibility mask of the render
+  // pass that ran last, so it can be false while the font of a text is set.
+  this->Update();
+  _op = this->renderOp;
 }
 
 //////////////////////////////////////////////////
